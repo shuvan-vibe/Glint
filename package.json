@@ -1,0 +1,27 @@
+{
+  "name": "glint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lightweight, fast, read-only universal file viewer for Windows",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "build:release": "node scripts/build-release.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/plugin-dialog": "^2.2.0",
+    "dompurify": "^3.2.4",
+    "mammoth": "^1.9.0",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.7",
+    "@types/dompurify": "^3.2.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

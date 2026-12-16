@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glint</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar" class="glass-bar">
+        <div class="topbar-left">
+          <div class="menu-wrap">
+            <button
+              id="file-menu-btn"
+              class="tb-btn"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              <span>File</span>
+              <svg class="ic ic-sm" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 6.5 8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div id="file-menu" class="dropdown glass-surface" role="menu" hidden>
+              <button id="menu-open" class="dropdown-item" type="button" role="menuitem">
+                <span>Open…</span>
+                <kbd>Ctrl+O</kbd>
+              </button>
+              <button id="menu-close" class="dropdown-item" type="button" role="menuitem" disabled>
+                <span>Close File</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="quick-open-btn"
+            class="tb-btn icon-btn"
+            type="button"
+            title="Open File (Ctrl+O)"
+            aria-label="Open File"
+          >
+            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.25 4.5a1.5 1.5 0 0 1 1.5-1.5h2.4c.4 0 .78.18 1.03.5l.64.8h4.43a1.5 1.5 0 0 1 1.5 1.5v5.7a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5V4.5Z" />
+            </svg>
+          </button>
+
+          <div id="file-title-group" class="file-title-group" hidden>
+            <span id="format-badge" class="badge"></span>
+            <span id="file-name" class="file-name"></span>
+          </div>
+        </div>
+
+        <div id="viewer-controls" class="topbar-center"></div>
+
+        <div class="topbar-right">
+          <div id="folder-nav" class="folder-nav" hidden>
+            <button
+              id="nav-prev"
+              class="tb-btn icon-btn"
+              type="button"
+              title="Previous File (Left Arrow)"
+              aria-label="Previous supported file"
+            >
+              <svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" />
+              </svg>
+            </button>
+            <span id="nav-counter" class="nav-counter" aria-live="polite"></span>
+            <button
+              id="nav-next"
+              class="tb-btn icon-btn"
+              type="button"
+              title="Next File (Right Arrow)"
+              aria-label="Next supported file"
+            >
+              <svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="viewport" tabindex="-1"></main>
+
+      <div id="drop-overlay" class="drop-overlay" hidden>
+        <div class="drop-box glass-surface">Drop file to open read-only</div>
+      </div>
+
+      <footer id="statusbar">
+        <div id="status-left" class="status-section">Read-only • No file open</div>
+        <div id="status-right" class="status-section"></div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
