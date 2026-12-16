@@ -1,0 +1,7 @@
+{
+  "name": "libreoffice-convert",
+  "version": "1.0.0",
+  "extensions": ["doc", "ppt", "pptx", "odt", "odp", "rtf"],
+  "type": "converter",
+  "entry": "libreoffice-convert.exe"
+}

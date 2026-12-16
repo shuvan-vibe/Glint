@@ -4,10 +4,19 @@ version = "0.1.0"
 description = "Lightweight, fast, read-only universal file viewer for Windows"
 authors = ["Glint Contributors"]
 edition = "2021"
+default-run = "glint"
 
 [lib]
 name = "glint_lib"
 crate-type = ["rlib"]
+
+[[bin]]
+name = "glint"
+path = "src/main.rs"
+
+[[bin]]
+name = "libreoffice-convert"
+path = "src/bin/libreoffice_convert.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

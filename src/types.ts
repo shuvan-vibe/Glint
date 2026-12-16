@@ -6,6 +6,7 @@ export interface ViewerError {
     | 'corrupt'
     | 'too_large'
     | 'unsupported'
+    | 'plugin_error'
     | 'io_error';
   title: string;
   message: string;
@@ -117,13 +118,22 @@ export interface ImageMeta {
   svgText: string | null;
 }
 
+export interface PluginRendererMeta {
+  kind: 'pluginrenderer';
+  pluginName: string;
+  htmlEntry: string;
+  fileName: string;
+  fileSize: number;
+}
+
 export type OpenPayload =
   | PdfMeta
   | CsvOpenResult
   | SpreadsheetOpenResult
   | DocxMeta
   | TextOpenResult
-  | ImageMeta;
+  | ImageMeta
+  | PluginRendererMeta;
 
 export interface OpenFileResponse {
   path: string;

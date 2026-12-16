@@ -6,7 +6,9 @@ Glint never edits, saves, or writes to opened files. Every file is opened with O
 
 ---
 
-## Supported Formats (Phase 1 — Core Viewer)
+## Supported Formats
+
+### Built-in Core Formats (Phase 1)
 
 | Category | Extensions | Viewing Features |
 | :--- | :--- | :--- |
@@ -16,6 +18,32 @@ Glint never edits, saves, or writes to opened files. Every file is opened with O
 | **Word Documents** | `.docx` | Converted locally with `mammoth`, sanitized with `DOMPurify`, rendered inside an isolated `<iframe sandbox="">` with a strict offline CSP and layout notice. |
 | **Text, Logs & Code** | `.txt`, `.log`, `.md`, `.json`, `.xml`, `.ini`, `.toml`, `.yaml`, `.yml`, `.rs`, `.ts`, `.js`, `.py`, `.c`, `.cpp`, `.cs`, `.java`, `.go`, `.sql`, `.ps1`, `.bat`, `.html`, `.css`, `README`, `LICENSE`, `Makefile`, `Dockerfile`, etc. | Monospace view, streamed virtual scrolling for huge log files, line numbers, word wrap toggle (`Alt+Z`), auto encoding detection. |
 | **Images** | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.svg`, `.ico` | Fit-to-window, 1:1 actual size, cursor-centered wheel zoom, click-drag pan, automatic `DOMPurify` + `<img>` sandboxing for `.svg`. |
+
+### Plugin Formats (Phase 2 — `libreoffice-convert`)
+
+| Plugin | Extensions | Requirements |
+| :--- | :--- | :--- |
+| **`libreoffice-convert`** | `.doc`, `.ppt`, `.pptx`, `.odt`, `.odp`, `.rtf` | Uses local LibreOffice (`soffice --headless --convert-to pdf`) into an isolated temp folder and opens the result in Glint's built-in PDF viewer. Temp files are deleted immediately on close or exit. Auto-detects LibreOffice installation and shows a clear message if missing. |
+
+---
+
+## Plugin System
+
+Plugins live in a `plugins/` folder next to `Glint.exe`. Each plugin is a subfolder containing a `plugin.json` manifest:
+
+```json
+{
+  "name": "libreoffice-convert",
+  "version": "1.0.0",
+  "extensions": ["doc", "ppt", "pptx", "odt", "odp", "rtf"],
+  "type": "converter",
+  "entry": "libreoffice-convert.exe"
+}
+```
+
+- **`converter`** plugins run an external command (`<entry> <input_path> <temp_output_dir>`) that produces a `.pdf` in a temporary folder; Glint opens the PDF in its built-in PDF viewer and deletes the temp folder on file switch, close, or app exit.
+- **`renderer`** plugins supply a local HTML/JS entry rendered inside a sandboxed `<iframe sandbox="allow-scripts">` (without `allow-same-origin`) that receives read-only file bytes via `postMessage`.
+- Broken or invalid plugins fail safely and appear with their error status in **Settings → Plugins** (`Ctrl+,`) without affecting the app.
 
 ---
 
@@ -48,6 +76,9 @@ npm.cmd install
 
 ### 2. Run in development mode
 ```powershell
+# Build the zero-dependency libreoffice-convert plugin binary once
+rustc -O -C strip=symbols src-tauri/src/bin/libreoffice_convert.rs -o plugins/libreoffice-convert/libreoffice-convert.exe
+
 npm.cmd run tauri dev
 ```
 

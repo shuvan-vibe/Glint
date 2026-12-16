@@ -149,7 +149,7 @@ fn natural_cmp(a: &str, b: &str) -> Ordering {
     ai.next().is_some().cmp(&bi.next().is_some())
 }
 
-pub fn list_folder_navigation(current: &Path) -> FolderNavInfo {
+pub fn list_folder_navigation(current: &Path, extra_extensions: &[String]) -> FolderNavInfo {
     let Some(parent) = current.parent() else {
         return FolderNavInfo {
             current_index: 0,
@@ -172,7 +172,20 @@ pub fn list_folder_navigation(current: &Path) -> FolderNavInfo {
         .filter_map(|entry| entry.ok())
         .filter_map(|entry| {
             let path = entry.path();
-            if entry.file_type().ok()?.is_file() && detect_format(&path).is_some() {
+            let is_supported = if entry.file_type().ok()?.is_file() {
+                if detect_format(&path).is_some() {
+                    true
+                } else if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+                    let lower = ext.to_ascii_lowercase();
+                    extra_extensions.iter().any(|p| p == &lower)
+                } else {
+                    false
+                }
+            } else {
+                false
+            };
+
+            if is_supported {
                 let name = entry.file_name().to_string_lossy().into_owned();
                 Some((name, path))
             } else {

@@ -13,13 +13,21 @@ import { mountCsvViewer } from './viewers/csv-viewer';
 import { mountDocxViewer } from './viewers/docx-viewer';
 import { mountImageViewer } from './viewers/image-viewer';
 import { mountPdfViewer } from './viewers/pdf-viewer';
+import { mountPluginRendererViewer } from './viewers/plugin-renderer-viewer';
 import { mountSpreadsheetViewer } from './viewers/spreadsheet-viewer';
 import { mountTextViewer } from './viewers/text-viewer';
+import {
+  isSettingsModalOpen,
+  openSettingsModal,
+  type PluginsOverview,
+} from './components/settings-modal';
 
 const fileMenuBtn = document.getElementById('file-menu-btn') as HTMLButtonElement;
 const fileMenu = document.getElementById('file-menu') as HTMLElement;
 const menuOpen = document.getElementById('menu-open') as HTMLButtonElement;
 const menuClose = document.getElementById('menu-close') as HTMLButtonElement;
+const menuSettings = document.getElementById('menu-settings') as HTMLButtonElement;
+const settingsBtn = document.getElementById('settings-btn') as HTMLButtonElement;
 const quickOpenBtn = document.getElementById('quick-open-btn') as HTMLButtonElement;
 const fileTitleGroup = document.getElementById('file-title-group') as HTMLElement;
 const formatBadge = document.getElementById('format-badge') as HTMLElement;
@@ -288,6 +296,15 @@ async function openFile(path: string) {
           onViewerError
         );
         break;
+      case 'pluginrenderer':
+        activeViewer = mountPluginRendererViewer(
+          viewport,
+          viewerControls,
+          res.payload,
+          setStatusRight,
+          onViewerError
+        );
+        break;
     }
 
     viewport.focus({ preventScroll: true });
@@ -299,40 +316,52 @@ async function openFile(path: string) {
 
 async function promptOpenFile() {
   closeMenu();
+  const baseExts = [
+    'pdf',
+    'csv',
+    'tsv',
+    'xlsx',
+    'xls',
+    'xlsm',
+    'ods',
+    'docx',
+    'txt',
+    'log',
+    'md',
+    'json',
+    'xml',
+    'ini',
+    'yaml',
+    'yml',
+    'toml',
+    'png',
+    'jpg',
+    'jpeg',
+    'gif',
+    'webp',
+    'bmp',
+    'svg',
+    'ico',
+  ];
+
+  try {
+    const overview = await invoke<PluginsOverview>('list_plugins');
+    for (const p of overview.plugins) {
+      if (p.status === 'active') {
+        for (const ext of p.extensions) {
+          if (!baseExts.includes(ext)) baseExts.push(ext);
+        }
+      }
+    }
+  } catch {
+    // Ignore if plugin list fails
+  }
+
   const selected = await openDialog({
     multiple: false,
     directory: false,
     filters: [
-      {
-        name: 'All Supported Files',
-        extensions: [
-          'pdf',
-          'csv',
-          'tsv',
-          'xlsx',
-          'xls',
-          'xlsm',
-          'ods',
-          'docx',
-          'txt',
-          'log',
-          'md',
-          'json',
-          'xml',
-          'ini',
-          'yaml',
-          'yml',
-          'toml',
-          'png',
-          'jpg',
-          'jpeg',
-          'gif',
-          'webp',
-          'bmp',
-          'svg',
-          'ico',
-        ],
-      },
+      { name: 'All Supported Files', extensions: baseExts },
       { name: 'All Files', extensions: ['*'] },
     ],
   });
@@ -358,6 +387,14 @@ menuClose.addEventListener('click', async () => {
   await invoke('close_document');
   renderWelcome();
 });
+menuSettings.addEventListener('click', () => {
+  closeMenu();
+  openSettingsModal();
+});
+settingsBtn.addEventListener('click', () => {
+  closeMenu();
+  openSettingsModal();
+});
 
 navPrevBtn.addEventListener('click', () => {
   if (currentNav?.prevPath) void openFile(currentNav.prevPath);
@@ -367,13 +404,21 @@ navNextBtn.addEventListener('click', () => {
   if (currentNav?.nextPath) void openFile(currentNav.nextPath);
 });
 
-// Global shortcuts: Ctrl+O and Left/Right folder navigation
+// Global shortcuts: Ctrl+O, Ctrl+, (Settings), and Left/Right folder navigation
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === 'o') {
     e.preventDefault();
     void promptOpenFile();
     return;
   }
+
+  if (e.ctrlKey && e.key === ',') {
+    e.preventDefault();
+    openSettingsModal();
+    return;
+  }
+
+  if (isSettingsModalOpen()) return;
 
   const target = e.target as HTMLElement | null;
   const inInput =
